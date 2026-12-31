@@ -1,0 +1,33 @@
+services:
+  ecommerce-api:
+    build: ./ecommerce-api
+    image: ecommerce-api:1.0
+    restart: unless-stopped
+    # KHÔNG dùng "ports": cổng 8080 chỉ gọi được từ trong mạng Docker
+    expose:
+      - "8080"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    depends_on:
+      - ecommerce-api
+    command:
+      # Khai báo "command" sẽ thay toàn bộ tham số mặc định của image,
+      # nên phải ghi lại config.file và storage.tsdb.path
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      # Bật API POST /-/reload (mặc định bị tắt)
+      - '--web.enable-lifecycle'
+    volumes:
+      # Bind mount: nạp file cấu hình từ Host vào container, chỉ đọc
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      # Dev xem tại http://localhost:9090, không mở ra Internet
+      - "127.0.0.1:9090:9090"
+
+# Không khai báo "networks": Compose tự tạo mạng mặc định cho cả 2 service
+
+volumes:
+  prometheus-data:

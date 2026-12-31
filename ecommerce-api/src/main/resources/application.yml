@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: payment-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Chỉ mở đúng những endpoint cần dùng, không dùng "*"
+        include: health,prometheus
+        # exclude luôn thắng include, là lớp chặn thứ hai
+        exclude: shutdown,env
+  endpoint:
+    # Tắt hẳn endpoint nguy hiểm, kể cả qua JMX
+    shutdown:
+      access: none
+    env:
+      access: none
